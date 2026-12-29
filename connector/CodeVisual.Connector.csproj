@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CodeVisual.Connector</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.37.1" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The standard OpenTelemetry format. C# classes are generated from these files. -->
+    <Protobuf Include="protos/**/*.proto" ProtoRoot="protos" GrpcServices="None" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reads Python files. It needs Python on this computer, and nothing else. -->
+    <None Update="Python/read_python.py" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../recorder-python/find_app.py" Link="Python/find_app.py" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only for SecretMask, so both sides use the same masking rules. -->
+    <ProjectReference Include="../recorder-dotnet/CodeVisual.Recorder.csproj" />
+    <InternalsVisibleTo Include="CodeVisual.Tests" />
+  </ItemGroup>
+
+</Project>
