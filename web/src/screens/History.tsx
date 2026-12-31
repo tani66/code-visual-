@@ -6,6 +6,14 @@ import { useLanguage } from '../roman/language.ts'
 export function History({ requests, project, onShow }: { requests: RequestView[]; project: string | null; onShow: (id: string) => void }) {
   const { title, pick } = useLanguage()
   const from = project ?? ''
+  if (requests.length === 0 && !project) {
+    return (
+      <div className="empty">
+        <h2>{pick('No project is connected', 'Koi project connect nahi hai')}</h2>
+        <p>{pick('Choose your project folder on the Connect screen. What you do in its app will be listed here.', 'Connect screen par apna project folder chuno. Uski app mein jo karoge wo yahan dikhega.')}</p>
+      </div>
+    )
+  }
   if (requests.length === 0) {
     return (
       <div className="empty">

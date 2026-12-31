@@ -172,7 +172,13 @@ async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
   return response.json()
 }
 
-export const getStatus = () => get<Status>('/api/status')
+/** The folder that was disconnected while the running Connector could not let go of it yet. */
+const LET_GO = 'codevisual.disconnected'
+
+export async function getStatus(): Promise<Status> {
+  const status = await get<Status>('/api/status')
+  return status.folder !== null && status.folder === localStorage.getItem(LET_GO) ? { ...status, folder: null } : status
+}
 export const getBackends = () => get<BackendList>('/api/backends')
 export const getRequests = () => get<RequestView[]>('/api/requests')
 export const getMap = (signal: AbortSignal) => get<MapItem>('/api/project/map', signal)
@@ -181,10 +187,12 @@ export const getFile = (path: string) => get<CodeView>(`/api/project/file?path=$
 const codes = new Map<string, CodeView>()
 const codeKey = (requestId: string, stepId: string, folder: string | null) => `${requestId} ${stepId} ${folder}`
 
+const noFolder: CodeView = { sure: false, note: 'First choose your project folder on the Connect screen.', file: null, fullPath: null, line: null, summary: null, lines: [], functions: [] }
+
 export const readyCode = (requestId: string, stepId: string, folder: string | null) => codes.get(codeKey(requestId, stepId, folder)) ?? null
 
 export async function getCode(requestId: string, stepId: string, folder: string | null): Promise<CodeView> {
-  const code = await get<CodeView>(`/api/requests/${requestId}/steps/${stepId}/code`)
+  const code = folder === null ? noFolder : await get<CodeView>(`/api/requests/${requestId}/steps/${stepId}/code`)
   if (codes.size > 300) codes.clear()
   codes.set(codeKey(requestId, stepId, folder), code)
   return code
@@ -199,7 +207,19 @@ export const getMeaning = (requestId: string, stepId: string, signal: AbortSigna
   get<Meaning>(`/api/requests/${requestId}/steps/${stepId}/meaning`, signal)
 
 /** Returns the reason if the folder is not usable, or null if it is fine. */
-export const chooseFolder = (path: string) => send('/api/project', path)
+export async function chooseFolder(path: string): Promise<string | null> {
+  const problem = await send('/api/project', path)
+  if (!problem) localStorage.removeItem(LET_GO)
+  return problem
+}
+
+/** From then on no folder is chosen. The files in it stay as they are. */
+export async function disconnectFolder(folder: string) {
+  const response = await fetch('/api/project', { method: 'DELETE' })
+  if (response.ok) localStorage.removeItem(LET_GO)
+  // A Connector that was started before this was built does not know it. Then the website leaves the folder out by itself.
+  else localStorage.setItem(LET_GO, folder)
+}
 
 /** Opens a window that runs the backend. Returns the reason if that is not possible, or null if it is fine. */
 export const runBackend = (path: string) => send('/api/backends/run', path)

@@ -44,8 +44,12 @@ export function Live({ live, requests, folder, connected, onConnect }: Props) {
   }
   return (
     <div className="empty">
-      <h2>{folder ? pick(`The backend of ${folderName(folder)} is not running with Code Visual`, `${folderName(folder)} ka backend Code Visual ke saath nahi chal raha`) : pick('No app is connected yet', 'Abhi koi app nahi judi')}</h2>
-      <p>{pick('Open the Connect screen and press Run next to your backend. After that, everything you do in your app shows up here.', 'Connect screen kholo aur apne backend ke aage Run dabao. Uske baad app mein jo bhi karoge, yahan dikhega.')}</p>
+      <h2>{folder ? pick(`The backend of ${folderName(folder)} is not running with Code Visual`, `${folderName(folder)} ka backend Code Visual ke saath nahi chal raha`) : pick('No project is connected', 'Koi project connect nahi hai')}</h2>
+      <p>
+        {folder
+          ? pick('Open the Connect screen and press Run next to your backend. After that, everything you do in your app shows up here.', 'Connect screen kholo aur apne backend ke aage Run dabao. Uske baad app mein jo bhi karoge, yahan dikhega.')
+          : pick('Open the Connect screen and choose your project folder. After that, everything you do in your app shows up here.', 'Connect screen kholo aur apna project folder chuno. Uske baad app mein jo bhi karoge, yahan dikhega.')}
+      </p>
       <button type="button" className="primary" onClick={onConnect}>
         {pick('Open Connect', 'Connect kholo')}
       </button>

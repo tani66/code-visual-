@@ -55,7 +55,7 @@ export function App() {
         </nav>
         <div className="header-side">
           <p className={connected ? 'link-status linked' : 'link-status'} role="status">
-            {status === null ? pick('Connector is not running', 'Connector chal nahi raha') : connected ? `Connected: ${apps.map((a) => a.name).join(', ')}` : folder ? pick(`${folderName(folder)} is not running`, `${folderName(folder)} chal nahi raha`) : pick('No app connected', 'Koi app nahi judi')}
+            {status === null ? pick('Connector is not running', 'Connector chal nahi raha') : connected ? `Connected: ${apps.map((a) => a.name).join(', ')}` : folder ? pick(`${folderName(folder)} is not running`, `${folderName(folder)} chal nahi raha`) : pick('No project connected', 'Koi project nahi juda')}
           </p>
           <ThemeButton />
         </div>

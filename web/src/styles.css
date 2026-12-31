@@ -298,7 +298,7 @@ main { padding: 1.5rem var(--gutter) 3rem; }
 .connect .part-body { max-width: none; }
 .row { display: flex; gap: .5rem; margin-top: .25rem; }
 .row input { flex: 1; min-width: 0; }
-.chosen { font-weight: 500; }
+.chosen { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-weight: 500; }
 .connect code { display: inline-block; max-width: 100%; padding: .125rem .375rem; border-radius: 4px; background: var(--raised); font: calc(.875rem * var(--type))/1.5 var(--mono); }
 
 .backends { border: 1px solid var(--line); border-radius: 6px; }

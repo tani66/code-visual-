@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { browseFolder, chooseFolder, getBackends, runBackend, type BackendList, type Status } from '../api.ts'
+import { browseFolder, chooseFolder, disconnectFolder, getBackends, runBackend, type BackendList, type Status } from '../api.ts'
 import { Hero } from '../components/Hero.tsx'
 import { Part } from '../components/Part.tsx'
 import { useLanguage } from '../roman/language.ts'
@@ -32,6 +32,18 @@ export function Connect({ status, connected, onChanged, onOpenLive }: Props) {
     }
   }
 
+  const disconnect = async () => {
+    try {
+      if (status?.folder) await disconnectFolder(status.folder)
+      setProblem(null)
+      setPath('')
+      localStorage.removeItem(LAST_FOLDER)
+      await onChanged()
+    } catch {
+      setProblem(NO_ANSWER)
+    }
+  }
+
   const browse = async () => {
     setBrowsing(true)
     try {
@@ -46,7 +58,8 @@ export function Connect({ status, connected, onChanged, onOpenLive }: Props) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    void choose(path)
+    // An empty path means: no folder.
+    void (path.trim() ? choose(path) : disconnect())
   }
 
   return (
@@ -63,13 +76,19 @@ export function Connect({ status, connected, onChanged, onOpenLive }: Props) {
           <form onSubmit={submit}>
             <label htmlFor="folder">{pick('Or paste the full folder path', 'Ya folder ka poora path paste karo')}</label>
             <div className="row">
-              <input id="folder" value={path} onChange={(e) => setPath(e.target.value)} placeholder="C:\Users\name\my-project" spellCheck={false} aria-describedby="folder-result" />
-              <button>{pick('Use this path', 'Ye path use karo')}</button>
+              <input id="folder" value={path} onChange={(e) => setPath(e.target.value)} placeholder="C:\Users\name\my-project" spellCheck={false} aria-describedby={problem ? 'folder-problem' : undefined} />
+              <button disabled={!path.trim() && !status?.folder}>{pick('Use this path', 'Ye path use karo')}</button>
             </div>
           </form>
-          <p id="folder-result" role="status" className={problem ? 'reason' : 'chosen'}>
-            {problem ? t(problem) : status?.folder ? `${pick('Chosen folder', 'Chuna hua folder')}: ${status.folder}` : pick('No folder chosen yet.', 'Abhi koi folder nahi chuna.')}
-          </p>
+          {problem && <p id="folder-problem" role="alert" className="reason">{t(problem)}</p>}
+          <div className="chosen">
+            <p role="status">
+              {status?.folder
+                ? `${pick('Chosen folder', 'Chuna hua folder')}: ${status.folder}`
+                : pick('No folder is connected. Live and History stay empty until you choose one.', 'Koi folder connect nahi hai. Jab tak folder nahi chunoge, Live aur History khaali rahenge.')}
+            </p>
+            {status?.folder && <button type="button" className="link" onClick={() => void disconnect()}>{pick('Disconnect folder', 'Folder disconnect karo')}</button>}
+          </div>
         </Part>
 
         <Part level={2} title={pick('Run your backend', 'Apna backend chalao')}>

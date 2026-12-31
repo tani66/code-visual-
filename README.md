@@ -7,7 +7,8 @@ Everything runs on this computer.
 
 1. Double-click `start.cmd`. The demo shop (http://localhost:5200) and Code Visual (http://localhost:5100) both open.
 2. Keep the two black windows open. They are running the apps.
-3. Press a button in the demo shop. The Live screen shows what happened.
+3. On the Connect screen choose the folder `samples/demo-app`.
+4. Press a button in the demo shop. The Live screen shows what happened.
 
 On the Live screen:
 
@@ -29,7 +30,7 @@ Work that another program does, such as a separate AI service, is not recorded. 
 
 This works with any backend on .NET 8 or later, and with Python backends made with FastAPI, Flask or Django. Nothing in the project's folder is changed.
 
-1. On the Connect screen press **Choose folder** and pick your project.
+1. On the Connect screen press **Choose folder** and pick your project. **Disconnect folder** lets go of it again: Live and History are then empty, and your files stay as they are.
 2. If your backend is already running, stop it (Ctrl+C in its window).
 3. Press **Run** next to your backend. A new window builds and starts it. Keep that window open.
 4. When it says **Connected**, start your frontend the usual way and press any button in your app.

@@ -48,6 +48,8 @@ internal static class ScreenEndpoints
                 ? Results.BadRequest(new { problem })
                 : Results.Ok(new { folder = project.Root, files = project.Files().Count }));
 
+        app.MapDelete("/api/project", (ProjectFolder project) => project.Disconnect());
+
         app.MapPost("/api/project/browse", async (CancellationToken cancel) => new { path = await FolderPicker.AskAsync(cancel) });
 
         app.MapGet("/api/backends", (Backends backends) => backends.Find());

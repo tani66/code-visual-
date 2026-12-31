@@ -10,17 +10,18 @@ function belongs(app: AppInfo, chosen: string) {
   return (app.appFolder !== null && isInside(app.appFolder, chosen)) || (app.folder !== null && isInside(chosen, app.folder))
 }
 
-/** The connected apps of the chosen project. All of them if no folder is chosen. */
+/** The connected apps of the chosen project. None if no folder is chosen. */
 export function projectApps(status: Status | null): AppInfo[] {
-  if (!status) return []
-  const { folder } = status
-  return folder ? status.apps.filter((app) => belongs(app, folder)) : status.apps
+  const folder = status?.folder
+  return folder ? status.apps.filter((app) => belongs(app, folder)) : []
 }
 
-/** Only the requests of the chosen project. An app that never said where it is stays visible. */
+/** Only the requests of the chosen project, so none if no folder is chosen. An app that never said where it is stays visible. */
 export function projectRequests(requests: RequestView[], status: Status | null): RequestView[] {
-  const folder = status?.folder
-  if (!folder) return requests
+  // Without an answer from the Connector it is not known what is chosen. Then what is on the screen stays.
+  if (!status) return requests
+  const { folder } = status
+  if (!folder) return []
   const others = new Set(status.known.filter((app) => app.appFolder !== null && !belongs(app, folder)).map((app) => app.name))
   return requests.filter((r) => r.app === null || !others.has(r.app))
 }

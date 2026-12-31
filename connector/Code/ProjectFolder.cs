@@ -57,6 +57,16 @@ internal class ProjectFolder
         return null;
     }
 
+    /// <summary>Forgets the folder. Nothing in it is changed.</summary>
+    public void Disconnect()
+    {
+        lock (_lock)
+        {
+            Root = null;
+            _files = [];
+        }
+    }
+
     public IReadOnlyCollection<ProjectFile> Files()
     {
         lock (_lock)

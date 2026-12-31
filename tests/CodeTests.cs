@@ -131,4 +131,19 @@ public sealed class CodeTests : IDisposable
     [InlineData("\\\\server\\share")]
     [InlineData("C:\\no-such-folder")]
     public void Rejects_unusable_folders(string path) => Assert.NotNull(new ProjectFolder().Choose(path));
+
+    [Fact]
+    public void A_disconnected_folder_can_no_longer_be_read_and_can_be_chosen_again()
+    {
+        var project = Open();
+        Assert.NotNull(project.Find("Orders.cs"));
+
+        project.Disconnect();
+        Assert.Null(project.Root);
+        Assert.Empty(project.Files());
+        Assert.Null(project.Find("Orders.cs"));
+
+        Assert.Null(project.Choose(_root));
+        Assert.NotNull(project.Find("Orders.cs"));
+    }
 }
